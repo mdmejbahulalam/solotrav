@@ -60,6 +60,8 @@ export async function createDb(): Promise<PGlite> {
       throw new Error(`Migration ${f} failed: ${(e as Error).message}`, { cause: e });
     }
   }
+  // The demo-destination migration mirrors the hosted history; tests start from an empty catalogue.
+  await db.exec('delete from public.destinations');
   await db.exec("grant usage on schema extensions to anon, authenticated; grant execute on all functions in schema extensions to anon, authenticated;");
   return db;
 }

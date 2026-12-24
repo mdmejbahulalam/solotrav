@@ -17,7 +17,7 @@ Monorepo with a **web app**, an **admin dashboard**, an **Android app** and a **
 | `packages/business-logic` | Distance/stats, tracking state machine, sync queue, trip progress, visibility rules, polyline/route preview, pagination |
 | `packages/api-client` | Typed Supabase access used by all three apps |
 | `packages/ui-tokens` | Brand tokens (light/dark, map colours) |
-| `supabase/migrations` | 13 versioned SQL migrations (schema, RLS, functions, storage policies) |
+| `supabase/migrations` | 13 versioned SQL migrations (schema, RLS, functions, storage policies, demo destinations), matching the hosted history |
 | `supabase/tests` | 100+ database security/behaviour tests run on an in-process Postgres (no Docker) |
 | `docs/` | Setup, security, tracking, Android, deployment, limitations |
 
