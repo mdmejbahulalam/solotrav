@@ -50,7 +50,7 @@ describe('google place caching rules', () => {
   });
 
   it('validates inputs and requires authentication', async () => {
-    expect(await rejects(as(db, null, (q) => q.query(`select public.ensure_destination('ChIJanonymous1', 'X', 1, 1)`)))).toMatch(/Not authenticated/);
+    expect(await rejects(as(db, null, (q) => q.query(`select public.ensure_destination('ChIJanonymous1', 'X', 1, 1)`)))).toMatch(/permission denied for function ensure_destination/);
     expect(await rejects(as(db, alice, (q) => q.query(`select public.ensure_destination('ChIJbadcoords1', 'X', 95, 1)`)))).toMatch(/coordinates/);
     expect(await rejects(as(db, alice, (q) => q.query(`select public.ensure_destination('x', 'X', 1, 1)`)))).toMatch(/place id/i);
   });
