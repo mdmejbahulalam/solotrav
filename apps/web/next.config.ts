@@ -14,7 +14,7 @@ const csp = [
   `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval'" : ''} https://maps.googleapis.com https://maps.gstatic.com`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
-  `img-src 'self' data: blob: ${supabaseHost} https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com https://*.ggpht.com https://thumb.wikimedia.org`,
+  `img-src 'self' data: blob: ${supabaseHost} https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com https://*.ggpht.com https://thumb.wikimedia.org https://tile.openstreetmap.org`,
   `connect-src 'self' ${supabaseHost} ${supabaseHost.replace('https://', 'wss://')} https://maps.googleapis.com ${isDev ? 'ws://localhost:*' : ''}`,
   `media-src 'self' blob: ${supabaseHost}`,
   "frame-ancestors 'none'",

@@ -3,7 +3,8 @@ import { PlaceImage } from '@/components/PlaceImage';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { MapView } from '@/components/maps/MapView';
+import { around, BANGLADESH, OsmMap } from '@/components/maps/OsmMap';
+import { PLACE_GUIDES } from '@/lib/placeGuides';
 import { PostCard } from '@/components/PostCard';
 import { ConfigNotice, LinkButton } from '@/components/ui';
 import { supabaseConfigured } from '@/lib/env';
@@ -32,16 +33,21 @@ export default async function DestinationPage({ params }: P) {
   const { data: d } = await db.from('destinations').select('*').eq('slug', slug).eq('is_published', true).maybeSingle();
   if (!d || !d.name) notFound();
 
-  const [{ data: feedRows }, saved, myTrips, planning, tips] = await Promise.all([
+  const [{ data: feedRows }, saved, myTrips, planning, tips, others] = await Promise.all([
     db.rpc('get_home_feed', { p_scope: 'discover', p_limit: 50 }),
     user ? db.from('saved_items').select('id').eq('user_id', user.id).eq('item_type', 'destination').eq('item_id', d.id).maybeSingle() : Promise.resolve({ data: null }),
     user ? db.from('trips').select('id,title').eq('owner_id', user.id).in('status', ['draft', 'planned', 'active']).order('created_at', { ascending: false }) : Promise.resolve({ data: [] }),
     db.from('trip_stops').select('trip_id', { count: 'exact', head: true }).eq('destination_id', d.id),
     db.from('trip_stops').select('tip,trip:trips(owner_id)').eq('destination_id', d.id).not('tip', 'is', null).limit(5),
+    db.from('destinations').select('id,slug,name,category,latitude,longitude').eq('is_published', true).not('name', 'is', null).neq('id', d.id).not('latitude', 'is', null).limit(60),
   ]);
   const here = ((feedRows ?? []) as Array<{ destination_id: string | null }>).filter((r) => r.destination_id === d.id).slice(0, 6);
   const posts = await enrichPosts(db, here as never, user?.id);
-  const markers = d.latitude != null && d.longitude != null ? [{ id: d.id, lat: d.latitude, lng: d.longitude, kind: 'destination' as const, title: d.name }] : [];
+  const guide = PLACE_GUIDES[slug];
+  const at = d.latitude != null && d.longitude != null ? { lat: d.latitude as number, lng: d.longitude as number } : null;
+  // Straight-line distance (haversine); road journeys are longer.
+  const km = (lat: number, lng: number) => { const r = Math.PI / 180; const h = Math.sin(((lat - at!.lat) * r) / 2) ** 2 + Math.cos(at!.lat * r) * Math.cos(lat * r) * Math.sin(((lng - at!.lng) * r) / 2) ** 2; return Math.round(12742 * Math.asin(Math.sqrt(h))); };
+  const nearby = at ? (others.data ?? []).map((o) => ({ ...o, km: km(o.latitude as number, o.longitude as number) })).sort((x, y) => x.km - y.km).slice(0, 4) : [];
 
   return (
     <article>
@@ -58,7 +64,27 @@ export default async function DestinationPage({ params }: P) {
             {user ? <DestinationActions destinationId={d.id} slug={slug} saved={Boolean(saved.data)} trips={(myTrips.data ?? []) as Array<{ id: string; title: string }>} /> : <LinkButton href={`/login?next=/destinations/${slug}`}>Log in to save or plan</LinkButton>}
           </header>
 
-          <section className={panel}><h2 className="mb-2 text-xl font-extrabold">About</h2><p className="text-[15px] leading-6 text-body">{d.description || 'No description yet.'}</p></section>
+          <section className={panel}><h2 className="mb-2 text-xl font-extrabold">About</h2><p className="text-[15px] leading-6 text-body">{guide?.intro ?? (d.description || 'No description yet.')}</p></section>
+
+          {guide && (
+            <>
+              <section className={panel}><h2 className="mb-3 text-xl font-extrabold">Highlights</h2><ul className="grid gap-3 sm:grid-cols-2">{guide.highlights.map(([name, text]) => <li key={name} className="rounded-2xl border border-line p-4"><b className="block text-[15px]">{name}</b><span className="mt-1 block text-sm leading-[21px] text-body">{text}</span></li>)}</ul></section>
+              <section className={panel}><h2 className="mb-3 text-xl font-extrabold">Plan your visit</h2><dl className="space-y-3">{([['Best time', guide.bestTime], ['Getting there', guide.gettingThere], ['Where to stay', guide.stay]] as const).map(([k, v]) => <div key={k}><dt className="text-sm font-bold">{k}</dt><dd className="text-sm leading-[21px] text-body">{v}</dd></div>)}</dl></section>
+              <section className={panel}><h2 className="mb-3 text-xl font-extrabold">Good to know</h2><ul className="list-disc space-y-1.5 pl-5 text-sm leading-[21px] text-body">{guide.tips.map((t) => <li key={t}>{t}</li>)}</ul><p className="mt-3 text-xs text-muted">General guidance only. Access rules, opening times and transport change, so check locally before you travel.</p></section>
+            </>
+          )}
+
+          {at && (
+            <section className={panel}>
+              <h2 className="mb-3 text-xl font-extrabold">Map</h2>
+              <OsmMap label={`Map around ${d.name}`} bounds={around(at.lat, at.lng)} zoom={10} pins={[{ id: d.id, ...at, title: d.name }]} />
+              <a className="text-sm font-semibold text-primary" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${at.lat},${at.lng}`}>Open in Google Maps ↗</a>
+            </section>
+          )}
+
+          {nearby.length > 0 && (
+            <section className={panel}><h2 className="mb-3 text-xl font-extrabold">Other places to visit</h2><ul className="grid gap-3 sm:grid-cols-2">{nearby.map((o) => <li key={o.id}><Link href={`/destinations/${o.slug}`} className="block overflow-hidden rounded-2xl border border-line hover:border-primary"><PlaceImage slug={o.slug} category={o.category} className="h-28" /><span className="block p-3"><b className="block text-sm">{o.name}</b><span className="text-xs text-muted">About {o.km} km in a straight line</span></span></Link></li>)}</ul></section>
+          )}
 
           {(tips.data ?? []).length > 0 && (
             <section className={panel}><h2 className="mb-3 text-xl font-extrabold">Traveler tips</h2><ul className="space-y-2">{(tips.data ?? []).map((t, i) => <li key={i} className="border-t border-line pt-2 text-sm leading-[21px] text-body first:border-0 first:pt-0">“{t.tip}”</li>)}</ul></section>
@@ -77,12 +103,7 @@ export default async function DestinationPage({ params }: P) {
               <div key={k} className="flex justify-between border-t border-line pt-2.5 text-sm"><span className="text-muted">{k}</span><b>{v}</b></div>
             ))}
           </div>
-          {markers.length > 0 && (
-            <>
-              <MapView markers={markers} className="h-[200px] rounded-[20px]" />
-              <a className="text-sm font-semibold text-primary" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${d.latitude},${d.longitude}`}>Open in Google Maps ↗</a>
-            </>
-          )}
+          {at && <OsmMap label={`${d.name} in Bangladesh`} bounds={BANGLADESH} zoom={7} pins={[{ id: d.id, ...at, title: d.name }]} />}
           <div className="rounded-2xl border border-ok bg-ok-soft p-3.5 text-[13px] leading-[19px]"><b>About tracking.</b> Visiting a place never records you. Tracking starts only when you start it in a trip.</div>
         </aside>
       </div>

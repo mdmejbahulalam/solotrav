@@ -1,3 +1,4 @@
+import { BANGLADESH, OsmMap } from '@/components/maps/OsmMap';
 import { PlaceImage } from '@/components/PlaceImage';
 import Link from 'next/link';
 import { Card, ConfigNotice, EmptyState, Icon, Pill } from '@/components/ui';
@@ -47,6 +48,12 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
           ))}
         </div>
 
+        <section aria-labelledby="bd-map">
+          <h2 id="bd-map" className="mb-2 text-xl font-extrabold text-navy">Bangladesh map</h2>
+          <p className="mb-3 text-sm text-muted">Choose a pin to open that place.</p>
+          <OsmMap label="Map of Bangladesh with places" bounds={BANGLADESH} zoom={8} className="mx-auto max-w-[760px]" pins={(dests.data ?? []).filter((d) => d.latitude != null && d.longitude != null).map((d) => ({ id: d.id as string, lat: d.latitude as number, lng: d.longitude as number, title: d.name as string, href: `/destinations/${d.slug}` }))} />
+        </section>
+
         {dests.error ? <p role="alert" className="text-bad">Could not load destinations. Please try again.</p>
           : dests.data?.length === 0 ? <EmptyState title="No destinations match">Try a different search or clear the filters.</EmptyState> : (
           <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -82,9 +89,9 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
           ))}
         </div>
         <NearbyButton places={(dests.data ?? []).filter((d) => d.latitude != null).map((d) => ({ slug: d.slug as string, name: d.name as string, lat: d.latitude as number, lng: d.longitude as number }))} />
-        <Link href={user ? '/trips/new' : '/signup'} className="block rounded-[20px] bg-navy p-[18px] text-white">
+        <Link href={user ? '/trips/new' : '/signup'} className="block rounded-[20px] bg-gradient-to-br from-[#1c5fd6] to-[#0b6b66] p-[18px] text-white">
           <span className="block text-base font-extrabold">Plan your next trip</span>
-          <span className="mt-1 block text-[13px] leading-[19px] text-[#d6e2f0]">Save places, then turn them into an itinerary.</span>
+          <span className="mt-1 block text-[13px] leading-[19px] text-white">Save places, then turn them into an itinerary.</span>
         </Link>
       </aside>
     </div>
