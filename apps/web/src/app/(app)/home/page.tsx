@@ -1,8 +1,8 @@
+import { PlaceImage } from '@/components/PlaceImage';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Avatar, Card, ConfigNotice, LinkButton } from '@/components/ui';
 import { FeedList } from '@/components/FeedList';
-import { Scene } from '@/components/Scene';
 import { supabaseConfigured } from '@/lib/env';
 import { enrichPosts } from '@/lib/feed';
 import { createServerSupabase, requireUser } from '@/lib/supabase/server';
@@ -27,7 +27,7 @@ export default async function HomePage() {
 
   const [suggest, destinations, trending] = await Promise.all([
     db.rpc('suggest_users', { p_limit: 4 }),
-    db.from('destinations').select('id,slug,name,region,category').eq('is_published', true).not('name', 'is', null).order('is_featured', { ascending: false }).limit(6),
+    db.from('destinations').select('id,slug,name,region,category').eq('is_published', true).not('name', 'is', null).order('is_featured', { ascending: false }).limit(5),
     db.rpc('trending_public_trips', { p_limit: 4 }),
   ]);
 
@@ -44,10 +44,12 @@ export default async function HomePage() {
 
         <section aria-labelledby="sugg-dest">
           <div className="mb-2.5 flex items-baseline justify-between"><h2 id="sugg-dest" className="text-[17px] font-bold">Suggested for you</h2><Link href="/explore" className="text-[13px] font-semibold text-primary">See all</Link></div>
-          <div className="mb-6 flex gap-3 overflow-x-auto pb-2">
-            {(destinations.data ?? []).map((d) => (
-              <Link key={d.id} href={`/destinations/${d.slug}`} className="w-56 shrink-0">
-                <Card className="rounded-2xl"><Scene category={d.category} className="h-[120px]" /><div className="px-3 pt-2.5 pb-3"><b className="text-base">{d.name}</b><div className="text-[13px] text-muted">{[d.region, d.category ? d.category[0]!.toUpperCase() + d.category.slice(1) : null].filter(Boolean).join(' · ')}</div></div></Card>
+          {/* Featured place plus four tiles: fills two or three columns evenly, with nothing to scroll sideways. */}
+          <div className="mb-6 grid auto-rows-[160px] grid-cols-2 gap-3 sm:grid-cols-3">
+            {(destinations.data ?? []).map((d, i) => (
+              <Link key={d.id} href={`/destinations/${d.slug}`} className={`relative block overflow-hidden rounded-2xl ${i === 0 ? 'col-span-2' : ''}`}>
+                <PlaceImage slug={d.slug} category={d.category} className="h-full" />
+                <div className="absolute top-2 left-2 max-w-[calc(100%-1rem)] rounded-xl bg-black/60 px-2.5 py-1.5 text-white backdrop-blur"><b className="block truncate text-sm">{d.name}</b><div className="truncate text-xs text-white/85">{[d.region, d.category ? d.category[0]!.toUpperCase() + d.category.slice(1) : null].filter(Boolean).join(' · ')}</div></div>
               </Link>
             ))}
           </div>

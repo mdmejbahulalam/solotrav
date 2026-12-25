@@ -1,9 +1,10 @@
+import { PLACE_PHOTOS } from '@/lib/placePhotos';
+import { PlaceImage } from '@/components/PlaceImage';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MapView } from '@/components/maps/MapView';
 import { PostCard } from '@/components/PostCard';
-import { Scene } from '@/components/Scene';
 import { ConfigNotice, LinkButton } from '@/components/ui';
 import { supabaseConfigured } from '@/lib/env';
 import { enrichPosts } from '@/lib/feed';
@@ -45,7 +46,8 @@ export default async function DestinationPage({ params }: P) {
   return (
     <article>
       <nav aria-label="Breadcrumb" className="mb-3 text-[13px] text-muted"><Link href="/explore" className="font-semibold text-primary">Explore</Link> / {d.country ?? 'Destinations'}{d.region ? ` / ${d.region}` : ''}</nav>
-      <Scene category={d.category} className="h-[240px] rounded-[28px] lg:h-80" />
+      <PlaceImage slug={slug} category={d.category} className="h-[240px] rounded-[28px] lg:h-80" />
+      {PLACE_PHOTOS[slug] && <p className="mt-1.5 text-right text-xs text-muted">Photo: <a className="underline" href={PLACE_PHOTOS[slug].source} target="_blank" rel="noreferrer">{PLACE_PHOTOS[slug].author}, {PLACE_PHOTOS[slug].licence}, Wikimedia Commons</a> (cropped)</p>}
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_340px]">
         <div className="flex min-w-0 flex-col gap-6">
           <header className="flex flex-wrap items-start justify-between gap-4">

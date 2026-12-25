@@ -1,3 +1,4 @@
+import { PlaceImage } from '@/components/PlaceImage';
 import Link from 'next/link';
 import { Card, ConfigNotice, EmptyState, Icon, Pill } from '@/components/ui';
 import { Scene } from '@/components/Scene';
@@ -54,7 +55,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
                 <Link href={`/destinations/${d.slug}`} className="block">
                   <Card className="transition hover:border-primary">
                     <div className="relative">
-                      <Scene category={d.category} className="h-40" />
+                      <PlaceImage slug={d.slug} category={d.category} className="h-40" />
                       <span aria-hidden className="absolute top-2.5 right-2.5 flex size-9 items-center justify-center rounded-full bg-white text-[#182230]"><Icon name="bookmark" size={18} /></span>
                     </div>
                     <div className="p-3.5">

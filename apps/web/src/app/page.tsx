@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Logo } from '@/components/Logo';
-import { Scene } from '@/components/Scene';
+import { PlaceImage } from '@/components/PlaceImage';
+import { PLACE_PHOTOS } from '@/lib/placePhotos';
 import { ConfigNotice, Icon, LinkButton, type IconName } from '@/components/ui';
 import { supabaseConfigured } from '@/lib/env';
 import { createAnonSupabase, getUser } from '@/lib/supabase/server';
@@ -17,6 +18,8 @@ async function featured() {
   ]);
   return { destinations: d.data ?? [], trips: (t.data ?? []) as Array<{ id: string; slug: string; title: string; owner_username: string }> };
 }
+
+const hero = PLACE_PHOTOS['sajek-valley']!;
 
 const TOOLS: Array<[IconName, string, string, string, string]> = [
   ['map', 'Plan', 'Build an itinerary stop by stop and reorder it with a drag.', 'bg-primary-soft', 'text-primary'],
@@ -43,28 +46,43 @@ export default async function Landing() {
       </header>
 
       <main id="main">
-        <section className="grid items-center gap-10 bg-gradient-to-b from-[#f2f7ff] to-surface px-5 py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:px-16 lg:py-[72px]">
-          <div className="flex flex-col items-start gap-5">
-            <span className="rounded-full bg-primary-soft px-3.5 py-1.5 text-[13px] font-bold text-primary-pressed">Plan · Track · Share</span>
-            <h1 className="text-[40px] leading-[46px] font-extrabold tracking-tight text-navy lg:text-[56px] lg:leading-[62px]">Explore more.<br />Share your journey.</h1>
-            <p className="max-w-[520px] text-lg leading-7 text-body">Plan a trip stop by stop, record your route only when you choose to, and share the story with people you pick.</p>
-            <div className="flex flex-wrap gap-3">
-              <LinkButton href="/signup" className="h-14 rounded-[14px] px-7 text-[17px] font-bold">Start planning</LinkButton>
-              <LinkButton href={trips[0] ? `/trips/${trips[0].slug}` : '/explore'} variant="secondary" className="h-14 rounded-[14px] px-7 text-[17px] font-bold">See a sample trip</LinkButton>
-            </div>
-            <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted"><li>Free to start</li><li>No location needed to sign up</li><li>You control sharing</li></ul>
+        <section className="relative isolate flex min-h-[560px] flex-col justify-end overflow-hidden px-5 pt-24 pb-10 text-white lg:min-h-[640px] lg:px-16 lg:pb-14">
+          <img src={hero.src} alt={hero.alt} fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#071a2d]/90 via-[#071a2d]/55 to-[#071a2d]/15" />
+          <span className="self-start rounded-full bg-white/15 px-3.5 py-1.5 text-[13px] font-bold backdrop-blur">Plan · Track · Share</span>
+          <h1 className="mt-4 max-w-3xl text-[44px] leading-[48px] font-extrabold tracking-tight lg:text-[76px] lg:leading-[78px]">Explore more.<br />Share your journey.</h1>
+          <p className="mt-4 max-w-[560px] text-lg leading-7 text-white/90">Plan a trip stop by stop, record your route only when you choose to, and share the story with people you pick.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <LinkButton href="/signup" variant="coral" className="h-14 rounded-full px-8 text-[17px] font-extrabold">Start planning</LinkButton>
+            <LinkButton href={trips[0] ? `/trips/${trips[0].slug}` : '/explore'} variant="secondary" className="h-14 rounded-full px-8 text-[17px] font-bold">See a sample trip</LinkButton>
           </div>
-          <div className="relative h-[320px] overflow-hidden rounded-[28px] lg:h-[420px]">
-            <Scene category="mountains" className="h-full" label={false} />
-            <div className="absolute bottom-5 left-5 rounded-2xl bg-surface px-4 py-3 shadow-[0_8px_24px_rgba(16,42,67,.18)]">
-              <p className="text-xs text-muted">Sample trip · demo data</p>
-              <p className="text-base font-extrabold">Bangladesh Highlights</p>
-              <p className="text-xs font-bold text-ok">2 of 5 stops completed</p>
-            </div>
+          <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
+            <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-white/85"><li>Free to start</li><li>No location needed to sign up</li><li>You control sharing</li></ul>
+            <a href={hero.source} target="_blank" rel="noreferrer" className="text-[11px] text-white/75 underline">Photo: {hero.author}, {hero.licence} (cropped)</a>
           </div>
         </section>
 
         {!supabaseConfigured && <div className="mx-5 my-6 lg:mx-16"><ConfigNotice what="Supabase" vars={['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY']} /></div>}
+
+        <section className="bg-bg px-5 py-14 lg:px-16" aria-labelledby="dest">
+          <h2 id="dest" className="mb-6 text-[28px] leading-9 font-extrabold text-navy lg:text-[32px]">Places travelers are saving</h2>
+          {destinations.length === 0 ? <p className="text-muted">No destinations yet.</p> : (
+            <div className="grid auto-rows-[220px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {destinations.map((d, i) => (
+                <Link key={d.id} href={`/destinations/${d.slug}`} className={`group relative block overflow-hidden rounded-[24px] ${i === 0 ? 'sm:col-span-2 lg:row-span-2' : ''}`}>
+                  <PlaceImage slug={d.slug} category={d.category} className="h-full transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+                  <div className="absolute top-3 left-3 rounded-2xl bg-black/55 px-3.5 py-2 text-white backdrop-blur"><div className="text-base font-extrabold">{d.name}</div><div className="text-[12px] text-white/85">{d.category ? d.category[0]!.toUpperCase() + d.category.slice(1) : d.region}</div></div>
+                </Link>
+              ))}
+            </div>
+          )}
+          {trips.length > 0 && (
+            <div className="mt-10">
+              <h3 className="mb-3 text-lg font-extrabold text-navy">Popular public trips</h3>
+              <ul className="grid gap-3 md:grid-cols-3">{trips.map((t) => <li key={t.id}><Link href={`/trips/${t.slug}`} className="block rounded-[20px] border border-line bg-surface p-4 hover:border-primary"><b>{t.title}</b><br /><span className="text-sm text-muted">by @{t.owner_username}</span></Link></li>)}</ul>
+            </div>
+          )}
+        </section>
 
         <section className="px-5 py-14 lg:px-16" aria-labelledby="tools">
           <h2 id="tools" className="mb-2 text-[28px] leading-9 font-extrabold text-navy lg:text-[32px]">Everything for the road, nothing you did not ask for</h2>
@@ -79,26 +97,6 @@ export default async function Landing() {
             ))}
           </div>
           <p className="mt-6 max-w-3xl text-sm text-muted">GPS journey tracking lives in the SoloTrav Android app and is always your choice. The website is for planning, viewing, editing and sharing journeys.</p>
-        </section>
-
-        <section className="bg-bg px-5 py-14 lg:px-16" aria-labelledby="dest">
-          <h2 id="dest" className="mb-6 text-[28px] leading-9 font-extrabold text-navy lg:text-[32px]">Places travelers are saving <span className="text-[13px] font-semibold text-muted">Demo data</span></h2>
-          {destinations.length === 0 ? <p className="text-muted">No destinations yet.</p> : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              {destinations.map((d) => (
-                <Link key={d.id} href={`/destinations/${d.slug}`} className="block overflow-hidden rounded-[20px] border border-line bg-surface">
-                  <Scene category={d.category} className="h-[150px]" />
-                  <div className="px-3.5 py-3"><div className="text-base font-extrabold">{d.name}</div><div className="text-[13px] text-muted">{d.category ? d.category[0]!.toUpperCase() + d.category.slice(1) : d.region}</div></div>
-                </Link>
-              ))}
-            </div>
-          )}
-          {trips.length > 0 && (
-            <div className="mt-10">
-              <h3 className="mb-3 text-lg font-extrabold text-navy">Popular public trips</h3>
-              <ul className="grid gap-3 md:grid-cols-3">{trips.map((t) => <li key={t.id}><Link href={`/trips/${t.slug}`} className="block rounded-[20px] border border-line bg-surface p-4 hover:border-primary"><b>{t.title}</b><br /><span className="text-sm text-muted">by @{t.owner_username}</span></Link></li>)}</ul>
-            </div>
-          )}
         </section>
 
         <section className="grid items-center gap-10 px-5 py-14 lg:grid-cols-2 lg:px-16" aria-labelledby="privacy">
@@ -122,7 +120,7 @@ export default async function Landing() {
       </main>
 
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-6 text-[13px] text-muted lg:px-16">
-        <span>© SoloTrav · Sample destinations, scenery and testimonials are demonstration content</span>
+        <span>© SoloTrav · Sample places and trips are demonstration content · Photos from Wikimedia Commons</span>
         <nav className="flex gap-5" aria-label="Footer"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/help">Help</Link><Link href="/about">About</Link></nav>
       </footer>
     </div>
