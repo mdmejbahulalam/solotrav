@@ -15,7 +15,7 @@ export default function Privacy() {
       <H2>Your rights</H2>
       <p>You can export your data and request deletion in Settings → Account. Deletion hides your content immediately and permanently removes it after a grace period.</p>
       <H2>Third parties</H2>
-      <p>Maps and place search use Google Maps Platform. Authentication, database and file storage run on Supabase. Google sign-in is optional.</p>
+      <p>Maps come from OpenStreetMap: viewing one sends a request for map images to OpenStreetMap's servers. Place search and route estimates use Google Maps Platform when enabled. Authentication, database and file storage run on Supabase. Google sign-in is optional.</p>
     </StaticPage>
   );
 }

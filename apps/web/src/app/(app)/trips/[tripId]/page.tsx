@@ -192,7 +192,7 @@ async function PrivateTrip({ id, searchParams }: { id: string } & Params) {
                   {s.notes && <p className="mt-1 text-sm text-body">{s.notes}</p>}
                   {done && s.rating && <p className="text-warn" aria-label={`${s.rating} stars`}>{'★'.repeat(s.rating)}{'☆'.repeat(5 - s.rating)}</p>}
                   <div className="mt-2 flex flex-wrap items-center gap-3">
-                    {lat != null && lng != null && <a className="text-sm font-semibold text-primary" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}>Navigate ↗</a>}
+                    {lat != null && lng != null && <a className="text-sm font-semibold text-primary" target="_blank" rel="noopener noreferrer" href={`https://www.openstreetmap.org/directions?to=${lat}%2C${lng}`}>Navigate ↗</a>}
                     <StopActions stopId={s.id} completed={done} lat={lat ?? null} lng={lng ?? null} canEdit={canEdit} />
                   </div>
                 </div>

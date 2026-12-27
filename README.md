@@ -32,7 +32,7 @@ npm run web         # http://localhost:3000   (shows "not configured" notices un
 npm run admin       # http://localhost:3001
 ```
 
-Full setup (Supabase project, Google OAuth, Google Maps keys, Android build): **[docs/SETUP.md](docs/SETUP.md)**.
+Full setup (Supabase project, Google OAuth, maps, Android build): **[docs/SETUP.md](docs/SETUP.md)**.
 
 ## Verification status (be skeptical, here is what has actually been run)
 
@@ -45,7 +45,8 @@ Full setup (Supabase project, Google OAuth, Google Maps keys, Android build): **
 | Android JS bundle (`expo export`) | passing (Hermes bytecode produced) |
 | **Android APK** | debug APK **built** (arm64 + x86_64) and **run on the Android emulator** against the live Supabase project: login, sign-up, email confirmation and Explore verified by hand; trips, tracking and posting not yet verified; not release-signed; see [docs/ANDROID.md](docs/ANDROID.md) |
 | Live Supabase project | all 13 migrations applied to a hosted project; anonymous-access checks and the Supabase security advisor reviewed; sign-up and login verified from the emulator. Other authenticated flows, storage uploads and Realtime are **not yet exercised** live |
-| Google Maps / Places / Routes | integration code written; **not exercised** (no keys); clear "not configured" states are shown instead |
+| Maps (web) | OpenStreetMap, no key needed |
+| Google Places / Routes (web), Google Maps (Android) | integration code written; **not exercised** (no keys); clear "not configured" states are shown instead |
 | Google sign-in, push, email | wired but need provider configuration; not exercised |
 | Real-device GPS | not exercised; logic is tested with mocked coordinates |
 
