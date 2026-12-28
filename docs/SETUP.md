@@ -33,9 +33,8 @@ See `.env.example`. Public values may be exposed to clients; the **service-role 
 | Variable | Used by | Notes |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web, admin | |
-| `NEXT_PUBLIC_GOOGLE_MAPS_WEB_KEY` | web | Restrict by HTTP referrer; enable Maps JavaScript API + Places API (New) |
+| `NEXT_PUBLIC_GOOGLE_MAPS_WEB_KEY` | web | Restrict by HTTP referrer; enable Maps JavaScript API + Places API (New); only used for place search |
 | `GOOGLE_MAPS_SERVER_KEY` | web server route | Routes API only; restrict by API; never prefix with `NEXT_PUBLIC_` |
-| `NEXT_PUBLIC_GOOGLE_MAP_ID` | web | Optional vector map ID (defaults to a demo ID) |
 | `NEXT_PUBLIC_SITE_URL` | web | Canonical URL for redirects/metadata |
 | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` | mobile | |
 | `GOOGLE_MAPS_ANDROID_KEY` | mobile build | Maps SDK for Android; restrict by package `com.solotrav.app` + signing SHA-1 |
@@ -43,11 +42,15 @@ See `.env.example`. Public values may be exposed to clients; the **service-role 
 
 Put web values in `apps/web/.env.local`, admin in `apps/admin/.env.local`, mobile in your shell/EAS secrets at build time.
 
-## 3. Google Maps Platform
+## 3. Maps
+The web maps use OpenStreetMap through Leaflet and need no key. The public tile server (`tile.openstreetmap.org`) allows only light use and has no uptime guarantee, so move to a hosted tile provider before launch ([tile usage policy](https://operations.osmfoundation.org/policies/tiles/)).
+
+Google Maps Platform is still used for worldwide place search and route estimates on the web, and for the Android map.
+
 Enable: Maps JavaScript API, Places API (New), Routes API (server key), Maps SDK for Android. Create **three separate keys** (web / server / Android) with the restrictions above, set quotas and billing alerts, and review the current Maps Platform terms before enabling caching. Notes:
 - Only the **Place ID** is stored permanently. Name/coordinates fetched from Places are cached for 30 days (`destinations.cache_expires_at`) and blanked by `expire_google_place_cache()` (schedule it daily, see DEPLOYMENT.md); the apps re-fetch via Place ID.
 - Google's logo/attribution is rendered by the maps themselves and must not be hidden.
-- Without keys the web falls back to searching SoloTrav's curated destinations and shows an actionable configuration notice instead of a map.
+- Without keys the web searches only SoloTrav's curated destinations and shows no route estimate; maps still work.
 
 ## 4. Run
 ```bash

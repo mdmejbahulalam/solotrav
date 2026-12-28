@@ -78,7 +78,7 @@ export default async function DestinationPage({ params }: P) {
             <section className={panel}>
               <h2 className="mb-3 text-xl font-extrabold">Map</h2>
               <OsmMap label={`Map around ${d.name}`} bounds={around(at.lat, at.lng)} zoom={10} pins={[{ id: d.id, ...at, title: d.name }]} />
-              <a className="text-sm font-semibold text-primary" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${at.lat},${at.lng}`}>Open in Google Maps ↗</a>
+              <a className="text-sm font-semibold text-primary" target="_blank" rel="noopener noreferrer" href={`https://www.openstreetmap.org/?mlat=${at.lat}&mlon=${at.lng}#map=14/${at.lat}/${at.lng}`}>Open in OpenStreetMap ↗</a>
             </section>
           )}
 
